@@ -1,0 +1,115 @@
+# 📖 Interview Scenario: Extracting Column Names and Date Parts in SQL
+
+## 🎯 Context
+This was asked in one of my **Data Analyst interviews**.  
+I was given a table:
+
+
+---
+
+## ❓ Question 1: Extract Column Names of the Table
+The interviewer asked:  
+
+> "How would you extract **all column names** of this table? I don’t want data, just column names."
+
+### ❌ My Initial (Wrong) Answer
+```sql
+SELECT * 
+FROM catalog.schema.table_name 
+LIMIT 2;
+
+## CORRECT ANSWER
+
+SPARK SQL
+DESCRIBE catalog.schema.table_name;
+
+PYSPARK
+df = spark.table("catalog.schema.table_name")
+df.columns
+
+------------------------------------------------------------------
+
+Question 2: Extract Date from TIMESTAMP
+
+The table had a column TIMESTAMP with values in the format:
+
+'YYYYMMDDHHMMSS'
+
+Example: 20250831173045
+
+The interviewer asked me to:
+
+Extract date only in YYYYMMDD format.
+
+Split it into separate columns:
+
+Year (YYYY)
+
+Month (MM)
+
+Day (DD)
+
+❌ My Mistake
+
+I was not able to extract the values correctly in the required format.
+
+✅ Correct Answer
+
+Spark SQL:
+
+SELECT
+    DATE_FORMAT(TO_TIMESTAMP(TIMESTAMP, 'yyyyMMddHHmmss'), 'yyyyMMdd') AS only_date,
+    DATE_FORMAT(TO_TIMESTAMP(TIMESTAMP, 'yyyyMMddHHmmss'), 'yyyy')     AS year_col,
+    DATE_FORMAT(TO_TIMESTAMP(TIMESTAMP, 'yyyyMMddHHmmss'), 'MM')       AS month_col,
+    DATE_FORMAT(TO_TIMESTAMP(TIMESTAMP, 'yyyyMMddHHmmss'), 'dd')       AS day_col
+FROM catalog.schema.table_name;
+
+
+Output Example:
+
+TIMESTAMP	      only_date	 year_col	month_col	day_col
+20250831173045	20250831	 2025	    08	      31
+
+
+📌 Learnings
+
+Use DESCRIBE or information_schema to get column names, not SELECT *.
+
+Be ready to handle date parsing when timestamps are stored as strings.
+
+Don’t panic — break the problem step by step.
+
+
+Main Learnings
+
+# 📌 Main Learning
+
+Sometimes we prepare for **tough interview questions** (complex SQL queries, advanced analytics, tricky logic) and forget to revise the **basics**.  
+
+In this interview, the very first thing the interviewer asked was a **basic question**:  
+> "Describe the table and show me its column names."
+
+I was not able to answer correctly.  
+Instead of using the proper command, I tried my usual shortcut (`SELECT * ... LIMIT 2`), which was **not the requirement**.  
+
+---
+
+## ✅ Key Takeaways
+1. **Never ignore basics** like:
+   - `DESCRIBE table_name;`
+   - `SHOW COLUMNS FROM table_name;`
+   - Checking `information_schema`  
+   
+   These are often **first checks** interviewers use to see if you know fundamentals.  
+
+2. **Read the question carefully** → The interviewer did **not** want data, only **column names**.  
+   Jumping to shortcuts without clarifying can cost you.  
+
+3. **Interview Prep Strategy** → Revise simple but important commands before diving into advanced prep.  
+
+---
+
+⚡ **Lesson:**  
+👉 Mastering advanced SQL, PySpark, or DAX is great.  
+👉 But don’t miss the **basic commands** — they are the foundation interviewers often test first.  
+
